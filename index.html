@@ -4,79 +4,192 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitoring Solar Dome Cocoa Dryer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <h1>Solar Dome Cocoa Dryer</h1>
-      <p id="last-update">Memuat data sensor...</p>
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <div class="brand-eyebrow">SISTEM PENGERINGAN KAKAO TERPANTAU</div>
+        <h1>Solar Dome Cocoa Dryer</h1>
+        <p class="location-sub">Desa Aik Berik, Batukliang Utara &bull; Unit SD-01</p>
+      </div>
+      <div class="status-cluster">
+        <span id="status-badge" class="badge badge-warn">Proses Pengeringan</span>
+        <p id="last-update" class="update-text">Memuat data sensor...</p>
+      </div>
     </div>
-    <span id="status-badge" class="badge badge-warn">Proses Pengeringan</span>
   </header>
 
   <main class="container">
-    <!-- Ringkasan Kadar Air (Utama) -->
-    <section class="grid-2">
-      <div class="card highlight-card">
-        <span class="label">Kadar Air Dalam Dome</span>
-        <div class="value" id="mc-dalam">-- %</div>
-        <div class="sub">Berat: <strong id="berat-dalam">-- g</strong></div>
-        <div class="target-note">Target SNI: &le; 7.5%</div>
-      </div>
+    <!-- Baris 1: 3 Kartu Utama Timbangan Dalam Dome -->
+    <section class="bento-grid-3">
+      <!-- Timbangan 1 -->
+      <article class="card gauge-card">
+        <div class="card-top">
+          <div>
+            <span class="label">Sensor Kadar Air &amp; Load Cell</span>
+            <h2 class="card-title">Timbangan 1</h2>
+          </div>
+          <span class="pill-target">SNI &le; 7,5%</span>
+        </div>
 
-      <div class="card">
-        <span class="label">Kadar Air Luar Dome</span>
-        <div class="value" id="mc-luar">-- %</div>
-        <div class="sub">Berat: <strong id="berat-luar">-- g</strong></div>
-        <div class="target-note">Pembanding Lingkungan</div>
-      </div>
+        <div class="gauge-wrap">
+          <div id="ring-gauge-1" class="ring-gauge" role="img" aria-label="Kadar Air Timbangan 1">
+            <div class="ring-inner">
+              <span class="ring-caption">MC 1</span>
+              <div class="ring-value mono" id="mc-1">-- %</div>
+              <span class="ring-target">Target &le; 7,5%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="gauge-footer">
+          <div class="metric-row">
+            <span class="metric-label">Berat Sampel</span>
+            <strong class="metric-val mono" id="berat-1">-- g</strong>
+          </div>
+          <p id="sni-note-1" class="helper-note">Standar mutu biji kakao kering nasional</p>
+        </div>
+      </article>
+
+      <!-- Timbangan 2 -->
+      <article class="card gauge-card">
+        <div class="card-top">
+          <div>
+            <span class="label">Sensor Kadar Air &amp; Load Cell</span>
+            <h2 class="card-title">Timbangan 2</h2>
+          </div>
+          <span class="pill-target">SNI &le; 7,5%</span>
+        </div>
+
+        <div class="gauge-wrap">
+          <div id="ring-gauge-2" class="ring-gauge" role="img" aria-label="Kadar Air Timbangan 2">
+            <div class="ring-inner">
+              <span class="ring-caption">MC 2</span>
+              <div class="ring-value mono" id="mc-2">-- %</div>
+              <span class="ring-target">Target &le; 7,5%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="gauge-footer">
+          <div class="metric-row">
+            <span class="metric-label">Berat Sampel</span>
+            <strong class="metric-val mono" id="berat-2">-- g</strong>
+          </div>
+          <p id="sni-note-2" class="helper-note">Standar mutu biji kakao kering nasional</p>
+        </div>
+      </article>
+
+      <!-- Timbangan 3 -->
+      <article class="card gauge-card">
+        <div class="card-top">
+          <div>
+            <span class="label">Sensor Kadar Air &amp; Load Cell</span>
+            <h2 class="card-title">Timbangan 3</h2>
+          </div>
+          <span class="pill-target">SNI &le; 7,5%</span>
+        </div>
+
+        <div class="gauge-wrap">
+          <div id="ring-gauge-3" class="ring-gauge" role="img" aria-label="Kadar Air Timbangan 3">
+            <div class="ring-inner">
+              <span class="ring-caption">MC 3</span>
+              <div class="ring-value mono" id="mc-3">-- %</div>
+              <span class="ring-target">Target &le; 7,5%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="gauge-footer">
+          <div class="metric-row">
+            <span class="metric-label">Berat Sampel</span>
+            <strong class="metric-val mono" id="berat-3">-- g</strong>
+          </div>
+          <p id="sni-note-3" class="helper-note">Standar mutu biji kakao kering nasional</p>
+        </div>
+      </article>
     </section>
 
-    <!-- Suhu & Kelembaban -->
-    <section class="grid-3">
-      <div class="card">
-        <span class="label">Suhu Dalam</span>
-        <div class="value-sm" id="suhu-dalam">-- &deg;C</div>
-      </div>
-      <div class="card">
-        <span class="label">RH Dalam</span>
-        <div class="value-sm" id="rh-dalam">-- %</div>
-      </div>
-      <div class="card">
-        <span class="label">Suhu Luar</span>
-        <div class="value-sm" id="suhu-luar">-- &deg;C</div>
-      </div>
+    <!-- Baris 2: 3 Kartu Iklim & Lingkungan Sejajar -->
+    <section class="bento-grid-3">
+      <article class="card metric-card">
+        <div>
+          <span class="label">Suhu Dalam Dome</span>
+          <div class="value-md mono accent-amber" id="suhu-dalam">-- &deg;C</div>
+        </div>
+        <div>
+          <div class="metric-sub">Rentang ideal: <strong>45&ndash;60 &deg;C</strong></div>
+          <p class="helper-note">Termokopel ruang solar dome</p>
+        </div>
+      </article>
+
+      <article class="card metric-card">
+        <div>
+          <span class="label">Kelembaban (RH) Dalam</span>
+          <div class="value-md mono" id="rh-dalam">-- %</div>
+        </div>
+        <div>
+          <div class="metric-sub" id="rh-status">Kelembaban ruang pengering</div>
+          <p class="helper-note">Sirkulasi uap air dalam dome</p>
+        </div>
+      </article>
+
+      <article class="card metric-card weather-card">
+        <div class="weather-layout">
+          <div class="weather-info">
+            <span class="label">Suhu Luar (BMKG Aik Berik)</span>
+            <div class="value-md mono" id="suhu-luar">-- &deg;C</div>
+            <div class="metric-sub" id="bmkg-desc">Memuat BMKG...</div>
+            <p class="helper-note">Prakiraan resmi BMKG tingkat desa</p>
+          </div>
+          <div id="bmkg-weather-icon" class="weather-icon-box" aria-hidden="true"></div>
+        </div>
+      </article>
     </section>
 
-    <!-- Grafik Penurunan Kadar Air -->
-    <section class="card chart-box">
+    <!-- Baris 3: Grafik Penurunan Kadar Air & Grafik Suhu -->
+    <section class="card chart-card">
       <div class="chart-header">
-        <h2>Grafik Penurunan Kadar Air (%)</h2>
-        <button id="btn-refresh" onclick="fetchData()">Refresh</button>
+        <div>
+          <span class="label">Perbandingan 3 Titik Timbangan (30 Data Terakhir)</span>
+          <h2>Grafik Penurunan Kadar Air (%)</h2>
+        </div>
+        <button id="btn-refresh" type="button" onclick="fetchData()">Refresh</button>
       </div>
-      <canvas id="mcChart"></canvas>
+      <div class="canvas-wrap">
+        <canvas id="mcChart"></canvas>
+      </div>
     </section>
 
-    <!-- Grafik Perbandingan Suhu -->
-    <section class="card chart-box">
+    <section class="card chart-card">
       <div class="chart-header">
-        <h2>Grafik Suhu Dalam vs Luar (&deg;C)</h2>
+        <div>
+          <span class="label">Pembanding Termal Lingkungan</span>
+          <h2>Suhu Dalam Dome vs Suhu Luar BMKG (&deg;C)</h2>
+        </div>
       </div>
-      <canvas id="tempChart"></canvas>
+      <div class="canvas-wrap canvas-wrap-sm">
+        <canvas id="tempChart"></canvas>
+      </div>
     </section>
 
     <!-- Riwayat Data Pengeringan -->
     <section class="card history-section">
       <div class="history-header">
         <div>
+          <span class="label">Arsip Pengukuran Sensor</span>
           <h2>Riwayat Data Pengeringan</h2>
-          <p id="record-count" class="sub">Menampilkan 0 rekaman data</p>
+          <p id="history-count" class="sub">Menampilkan 0 data (Interval 4,8 menit / maks. 300 data per 24 jam)</p>
         </div>
         <div class="history-actions">
-          <input type="date" id="filter-date" onchange="filterDataByDate()" />
-          <button id="btn-reset-date" type="button" onclick="resetDateFilter()">Semua</button>
+          <input type="date" id="filter-date" onchange="applyFilter()" aria-label="Filter tanggal riwayat" />
+          <button id="btn-reset-date" type="button" class="btn-secondary" onclick="resetFilter()">Semua</button>
           <button id="btn-export" type="button" class="btn-export" onclick="exportCSV()">Export Excel</button>
         </div>
       </div>
@@ -86,18 +199,19 @@
             <tr>
               <th>Hari, Tanggal &amp; Bulan</th>
               <th>Jam</th>
-              <th>MC Dlm</th>
-              <th>Berat Dlm</th>
-              <th>MC Luar</th>
-              <th>Berat Luar</th>
-              <th>T. Dlm</th>
-              <th>RH Dlm</th>
-              <th>T. Luar</th>
+              <th>MC 1 (%)</th>
+              <th>Berat 1 (g)</th>
+              <th>MC 2 (%)</th>
+              <th>Berat 2 (g)</th>
+              <th>MC 3 (%)</th>
+              <th>Berat 3 (g)</th>
+              <th>Suhu Dlm (&deg;C)</th>
+              <th>RH Dlm (%)</th>
             </tr>
           </thead>
           <tbody id="history-tbody">
             <tr>
-              <td colspan="9" class="table-empty">Memuat riwayat data...</td>
+              <td colspan="10" class="table-empty">Memuat riwayat data...</td>
             </tr>
           </tbody>
         </table>
