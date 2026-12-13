@@ -129,21 +129,60 @@ function renderBMKGWeatherIcon(weatherDesc) {
   iconBox.innerHTML = getWeatherIconSVG(weatherDesc);
 }
 
+function mapWMOCodeToIndo(code) {
+  const wmo = Number(code);
+  if (wmo === 0) return "Cerah";
+  if (wmo === 1 || wmo === 2) return "Cerah Berawan";
+  if (wmo === 3 || wmo === 45 || wmo === 48) return "Berawan";
+  if ([65, 82].includes(wmo)) return "Hujan Lebat";
+  if ([51, 53, 55, 56, 57, 61, 63, 66, 67, 80, 81].includes(wmo)) return "Hujan Ringan";
+  if ([95, 96, 99].includes(wmo)) return "Hujan Petir";
+  return "Cerah Berawan";
+}
+
+function applyOutsideWeatherUI(tempVal, huVal, weatherText, sourceLabel) {
+  if (tempVal !== null && !isNaN(tempVal)) {
+    bmkgTemp = tempVal;
+  }
+
+  bmkgWeatherText = weatherText || "Cerah";
+  const huStr = huVal !== undefined && huVal !== null && !isNaN(Number(huVal))
+    ? `${Math.round(Number(huVal))}%`
+    : "--%";
+  bmkgDesc = `${bmkgWeatherText} • RH ${huStr} (${sourceLabel})`;
+
+  const suhuLuarEl = document.getElementById("suhu-luar");
+  const bmkgDescEl = document.getElementById("bmkg-desc");
+  if (suhuLuarEl && bmkgTemp !== null) {
+    suhuLuarEl.innerText = `${bmkgTemp.toFixed(1)} °C`;
+  }
+  if (bmkgDescEl) {
+    bmkgDescEl.innerText = bmkgDesc;
+  }
+
+  renderBMKGWeatherIcon(bmkgWeatherText);
+
+  if (allRawFeeds.length > 0) {
+    renderAllCharts(allRawFeeds);
+  }
+}
+
 async function fetchBMKGWeather() {
   try {
     const res = await fetch(BMKG_URL);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
-    const rawCuaca = data?.data?.[0]?.cuaca;
-    const forecasts = Array.isArray(rawCuaca?.[0]) ? rawCuaca.flat() : (rawCuaca || []);
-    if (!Array.isArray(forecasts) || forecasts.length === 0) return;
+    const listCuaca = data?.data?.[0]?.cuaca?.flat() || [];
+    if (!Array.isArray(listCuaca) || listCuaca.length === 0) {
+      throw new Error("Data cuaca BMKG kosong");
+    }
 
     const nowMs = Date.now();
-    let nearest = forecasts[0];
+    let nearest = listCuaca[0];
     let minDiff = Infinity;
 
-    forecasts.forEach(item => {
+    listCuaca.forEach(item => {
       const ts = new Date(item.datetime || item.local_datetime).getTime();
       if (!isNaN(ts)) {
         const diff = Math.abs(ts - nowMs);
@@ -155,45 +194,35 @@ async function fetchBMKGWeather() {
     });
 
     const parsedTemp = parseFloat(nearest.t);
-    if (!isNaN(parsedTemp)) {
-      bmkgTemp = parsedTemp;
-    }
+    if (isNaN(parsedTemp)) throw new Error("Suhu BMKG tidak valid");
 
-    bmkgWeatherText = nearest.weather_desc || "Cerah";
-    const huVal = nearest.hu !== undefined && nearest.hu !== null ? `${nearest.hu}%` : "--%";
-    bmkgDesc = `${bmkgWeatherText} • RH ${huVal} (BMKG Aik Berik)`;
-
-    const suhuLuarEl = document.getElementById("suhu-luar");
-    const bmkgDescEl = document.getElementById("bmkg-desc");
-    if (suhuLuarEl && bmkgTemp !== null) {
-      suhuLuarEl.innerText = `${bmkgTemp.toFixed(1)} °C`;
-    }
-    if (bmkgDescEl) {
-      bmkgDescEl.innerText = bmkgDesc;
-    }
-
-    renderBMKGWeatherIcon(bmkgWeatherText);
-
-    // Perbarui grafik suhu jika data ThingSpeak sudah tersedia
-    if (allRawFeeds.length > 0) {
-      // Siapkan data grafik (30 data terakhir; nol-kan sensor ESP32 jika perangkat offline)
-    const chartFeeds = allRawFeeds.slice(-30);
-    const labels = chartFeeds.map(f =>
-      new Date(f.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+    applyOutsideWeatherUI(
+      parsedTemp,
+      nearest.hu,
+      nearest.weather_desc || "Cerah",
+      "BMKG Aik Berik"
     );
-    const arrMc1  = isOffline ? chartFeeds.map(() => 0) : chartFeeds.map(f => parseFloat(f.field1 || 0));
-    const arrMc2  = isOffline ? chartFeeds.map(() => 0) : chartFeeds.map(f => parseFloat(f.field2 || 0));
-    const arrMc3  = isOffline ? chartFeeds.map(() => 0) : chartFeeds.map(f => parseFloat(f.field3 || 0));
-    const arrTIn  = isOffline ? chartFeeds.map(() => 0) : chartFeeds.map(f => parseFloat(f.field7 || 0));
-    const arrTOut = chartFeeds.map(() => (bmkgTemp !== null ? bmkgTemp : 0));
+  } catch (bmkgErr) {
+    // Fallback CORS-safe ke Open-Meteo koordinat Desa Aik Berik, Lombok Tengah
+    const openMeteoUrl = "https://api.open-meteo.com/v1/forecast?latitude=-8.5264&longitude=116.3389&current=temperature_2m,relative_humidity_2m,weather_code&timezone=Asia%2FMakassar";
+    try {
+      const fallbackRes = await fetch(openMeteoUrl);
+      if (!fallbackRes.ok) throw new Error(`Open-Meteo HTTP ${fallbackRes.status}`);
+      const fallbackData = await fallbackRes.json();
+      const current = fallbackData?.current;
+      if (!current) throw new Error("Data Open-Meteo kosong");
 
-    renderCharts(labels, arrMc1, arrMc2, arrMc3, arrTIn, arrTOut);
-    }
-  } catch (err) {
-    if (bmkgTemp === null) {
-      bmkgDesc = "Data BMKG tidak tersedia";
-      const bmkgDescEl = document.getElementById("bmkg-desc");
-      if (bmkgDescEl) bmkgDescEl.innerText = bmkgDesc;
+      const tempVal = parseFloat(current.temperature_2m);
+      const huVal = parseFloat(current.relative_humidity_2m);
+      const desc = mapWMOCodeToIndo(current.weather_code);
+
+      applyOutsideWeatherUI(tempVal, huVal, desc, "Aik Berik");
+    } catch (fallbackErr) {
+      if (bmkgTemp === null) {
+        bmkgDesc = "Data cuaca tidak tersedia";
+        const bmkgDescEl = document.getElementById("bmkg-desc");
+        if (bmkgDescEl) bmkgDescEl.innerText = bmkgDesc;
+      }
     }
   }
 }
